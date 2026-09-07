@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="veyra_bg">#0a0a0c</color>
+    <color name="veyra_surface">#141418</color>
+    <color name="veyra_surface2">#1c1c22</color>
+    <color name="veyra_surface3">#242428</color>
+    <color name="veyra_fg">#f0f0f2</color>
+    <color name="veyra_muted">#7a7a82</color>
+    <color name="veyra_border">#2a2a30</color>
+    <color name="veyra_accent">#3dd6c8</color>
+</resources>

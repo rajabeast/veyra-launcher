@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veyra Spaces — Veyra Launcher</title>
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #141418;
+    --surface-2: #1c1c22;
+    --surface-3: #242428;
+    --fg: #f0f0f2;
+    --muted: #7a7a82;
+    --border: #2a2a30;
+    --accent: #3dd6c8;
+    --accent-soft: rgba(61, 214, 200, 0.12);
+    --warm: #ffb347;
+    --warm-soft: rgba(255, 179, 71, 0.12);
+    --blue: #6391ff;
+    --blue-soft: rgba(99, 145, 255, 0.12);
+    --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+    --font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    font-family: var(--font-body);
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    border-radius: 44px;
+    border: 2px solid var(--border);
+    overflow: hidden;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 28px 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg);
+    flex-shrink: 0;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 28px;
+    background: var(--bg);
+    border-radius: 0 0 18px 18px;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 16px 24px;
+    gap: 20px;
+  }
+
+  .content::-webkit-scrollbar { display: none; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+
+  .back-arrow {
+    width: 24px;
+    height: 24px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .back-arrow:hover {
+    color: var(--fg);
+  }
+
+  .header h1 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .active-space-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    transition: all 0.2s;
+  }
+
+  .active-space-indicator .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .active-space-indicator .active-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .active-space-indicator .active-name {
+    font-size: 14px;
+    color: var(--fg);
+    margin-left: auto;
+  }
+
+  .space-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .space-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .space-card:hover {
+    background: var(--surface-2);
+  }
+
+  .space-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(61, 214, 200, 0.1);
+  }
+
+  .space-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .space-card.active .space-icon {
+    background: rgba(61, 214, 200, 0.15);
+  }
+
+  .space-icon svg {
+    width: 24px;
+    height: 24px;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .space-card.active .space-icon svg {
+    color: var(--accent);
+  }
+
+  .space-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .space-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fg);
+    transition: color 0.2s;
+  }
+
+  .space-card.active .space-name {
+    color: var(--accent);
+  }
+
+  .space-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .space-toggle {
+    width: 48px;
+    height: 28px;
+    background: var(--surface-3);
+    border-radius: 14px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .space-toggle.on {
+    background: var(--accent);
+  }
+
+  .space-toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--fg);
+    transition: transform 0.2s;
+  }
+
+  .space-toggle.on::after {
+    transform: translateX(20px);
+  }
+
+  .create-space-btn {
+    padding: 16px;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--bg);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .create-space-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .create-space-btn:active {
+    transform: translateY(0);
+  }
+
+  .create-space-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .footer-text {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+
+  .toast {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .nav-bar {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 12px;
+    flex-shrink: 0;
+  }
+
+  .nav-pill {
+    width: 134px;
+    height: 5px;
+    background: var(--muted);
+    border-radius: 3px;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-right">
+      <svg width="16" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="6" width="4" height="12" rx="1"/><rect x="7" y="4" width="4" height="14" rx="1"/><rect x="13" y="2" width="4" height="16" rx="1"/><rect x="19" y="0" width="4" height="18" rx="1"/></svg>
+      <svg width="22" height="12" viewBox="0 0 28 14" fill="currentColor"><rect x="0.5" y="0.5" width="24" height="13" rx="3" stroke="currentColor" fill="none" opacity="0.35"/><rect x="25.5" y="4" width="2" height="6" rx="1"/><rect x="2" y="2" width="16" height="10" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="header">
+      <svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <h1>Veyra Spaces</h1>
+    </div>
+
+    <div class="active-space-indicator">
+      <div class="dot"></div>
+      <span class="active-label">Active Space</span>
+      <span class="active-name" id="activeSpaceName">Personal</span>
+    </div>
+
+    <div class="space-grid" id="spaceGrid">
+    </div>
+
+    <button class="create-space-btn" onclick="createNewSpace()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Create New Space
+    </button>
+
+    <div class="footer-text">Switch spaces from home screen or Flow Rail</div>
+  </div>
+
+  <div class="toast" id="toast">Space created successfully</div>
+
+  <div class="nav-bar">
+    <div class="nav-pill"></div>
+  </div>
+</div>
+
+<script>
+const spaces = [
+  {
+    id: 'personal',
+    name: 'Personal',
+    description: 'Home screen, app drawer, 12 widgets',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+    active: true
+  },
+  {
+    id: 'work',
+    name: 'Work',
+    description: 'Productivity apps, calendar widget, email shortcuts',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+    active: false
+  },
+  {
+    id: 'gaming',
+    name: 'Gaming',
+    description: 'Game launcher, performance mode, notification blocking',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>`,
+    active: false
+  },
+  {
+    id: 'travel',
+    name: 'Travel',
+    description: 'Maps, translation, currency, offline content',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+    active: false
+  },
+  {
+    id: 'study',
+    name: 'Study',
+    description: 'Focus apps, timer, notes, Do Not Disturb',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+    active: false
+  }
+];
+
+let activeSpaceId = 'personal';
+
+function renderSpaces() {
+  const grid = document.getElementById('spaceGrid');
+  grid.innerHTML = spaces.map(space => `
+    <div class="space-card ${space.id === activeSpaceId ? 'active' : ''}" data-id="${space.id}" onclick="selectSpace('${space.id}')">
+      <div class="space-icon">${space.icon}</div>
+      <div class="space-info">
+        <div class="space-name">${space.name}</div>
+        <div class="space-desc">${space.description}</div>
+      </div>
+      <div class="space-toggle ${space.id === activeSpaceId ? 'on' : ''}" onclick="event.stopPropagation(); toggleSpace('${space.id}')"></div>
+    </div>
+  `).join('');
+}
+
+function selectSpace(id) {
+  activeSpaceId = id;
+  const space = spaces.find(s => s.id === id);
+  document.getElementById('activeSpaceName').textContent = space.name;
+  renderSpaces();
+}
+
+function toggleSpace(id) {
+  if (id === activeSpaceId) return;
+  selectSpace(id);
+}
+
+function createNewSpace() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2000);
+}
+
+renderSpaces();
+</script>
+
+</body>
+</html>

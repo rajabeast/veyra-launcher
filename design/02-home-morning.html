@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Veyra — Home Morning</title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #141418;
+      --surface-2: #1c1c22;
+      --surface-3: #242428;
+      --fg: #f0f0f2;
+      --muted: #7a7a82;
+      --border: #2a2a30;
+      --accent: #3dd6c8;
+      --accent-soft: rgba(61, 214, 200, 0.12);
+      --warm: #ffb347;
+      --warm-soft: rgba(255, 179, 71, 0.12);
+      --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+      --radius: 12px;
+      --radius-lg: 20px;
+      --app-messages: var(--accent);
+      --app-search: var(--surface-2);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .messages-icon { background: var(--accent); }
+    .search-icon { background: var(--surface-2); }
+    body {
+      background: #000;
+      color: var(--fg);
+      font-family: var(--font-body);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: var(--bg);
+      border-radius: 44px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 300px;
+      background: linear-gradient(180deg, rgba(255, 179, 71, 0.06) 0%, rgba(61, 214, 200, 0.03) 60%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 28px 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .status-bar .notch {
+      width: 120px;
+      height: 28px;
+      background: var(--bg);
+      border-radius: 0 0 18px 18px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+    .status-icons svg { width: 16px; height: 16px; }
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 24px 0;
+      position: relative;
+      z-index: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .content::-webkit-scrollbar { display: none; }
+    .time-display {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .time-display .time {
+      font-family: var(--font-display);
+      font-size: 64px;
+      font-weight: 200;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--fg);
+    }
+    .time-display .date {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .greeting {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .greeting h2 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .greeting h2 span { color: var(--warm); }
+    .context-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .context-card .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .context-card .card-body { flex: 1; min-width: 0; }
+    .context-card .card-body .label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .context-card .card-body .value {
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .context-card .card-body .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .context-card .card-action {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px 12px;
+      margin-bottom: 24px;
+    }
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .app-item .app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      transition: transform 0.15s ease;
+    }
+    .app-item:active .app-icon { transform: scale(0.92); }
+    .app-item .app-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 64px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .dock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: auto;
+      margin-bottom: 8px;
+    }
+    .dock .dock-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .dock .dock-icon:active { transform: scale(0.9); }
+    .nav-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 0 12px;
+      flex-shrink: 0;
+    }
+    .nav-bar .nav-pill {
+      width: 134px;
+      height: 5px;
+      background: var(--muted);
+      border-radius: 3px;
+      opacity: 0.4;
+    }
+    .mood-selector {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .mood-btn {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mood-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .mood-btn:hover:not(.active) {
+      border-color: var(--muted);
+      color: var(--fg);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone" data-od-id="home-phone">
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="notch"></div>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="3" y="8" width="14" height="8" rx="1" fill="currentColor" opacity="0.7"/></svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="time-display">
+        <div class="time" id="clock">9:41</div>
+        <div class="date">Tuesday, September 2</div>
+      </div>
+
+      <div class="greeting">
+        <h2>Good morning, <span>User</span></h2>
+      </div>
+
+      <div class="mood-selector">
+        <button class="mood-btn active" onclick="switchMood('morning')">Morning</button>
+        <button class="mood-btn" onclick="switchMood('work')">Work</button>
+        <button class="mood-btn" onclick="switchMood('evening')">Evening</button>
+      </div>
+
+      <div id="context-area">
+        <div class="context-card" style="background: linear-gradient(135deg, rgba(255,179,71,0.08), rgba(255,179,71,0.02));">
+          <div class="card-icon" style="background: var(--warm-soft); color: var(--warm);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="label">Weather</div>
+            <div class="value">24°C Partly Cloudy</div>
+            <div class="sub">High 28° · Low 18°</div>
+          </div>
+        </div>
+
+        <div class="context-card">
+          <div class="card-icon" style="background: rgba(99, 145, 255, 0.12); color: #6391ff;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+          <div class="card-body">
+            <div class="label">Next Event</div>
+            <div class="value">Team standup · 10:00 AM</div>
+            <div class="sub">Google Meet · 15 min</div>
+          </div>
+          <div class="card-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top: 20px;">Morning Essentials</div>
+      <div class="app-grid">
+        <div class="app-item">
+          <div class="app-icon" style="background: linear-gradient(135deg, #4285f4, #34a853);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+          <span class="app-label">Calendar</span>
+        </div>
+        <div class="app-item">
+          <div class="app-icon" style="background: linear-gradient(135deg, #ea4335, #fbbc05);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+          </div>
+          <span class="app-label">Gmail</span>
+        </div>
+        <div class="app-item">
+          <div class="app-icon" style="background: linear-gradient(135deg, #34a853, #0f9d58);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <span class="app-label">Maps</span>
+        </div>
+        <div class="app-item">
+          <div class="app-icon messages-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <span class="app-label">Messages</span>
+        </div>
+        <div class="app-item">
+          <div class="app-icon" style="background: linear-gradient(135deg, #f97316, #ef4444);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <span class="app-label">Reminders</span>
+        </div>
+        <div class="app-item">
+          <div class="app-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <span class="app-label">Clock</span>
+        </div>
+        <div class="app-item">
+          <div class="app-icon" style="background: linear-gradient(135deg, #ec4899, #d946ef);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </div>
+          <span class="app-label">Spotify</span>
+        </div>
+        <div class="app-item">
+          <div class="app-icon search-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </div>
+          <span class="app-label">Search</span>
+        </div>
+      </div>
+
+      <div class="dock" data-od-id="dock">
+        <div class="dock-icon" style="background: linear-gradient(135deg, #4285f4, #34a853);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <div class="dock-icon" style="background: linear-gradient(135deg, #ea4335, #fbbc05);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+        </div>
+        <div class="dock-icon" style="background: linear-gradient(135deg, #3dd6c8, #2bb5a8);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        <div class="dock-icon messages-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+        <div class="dock-icon" style="background: linear-gradient(135deg, #f97316, #ef4444);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <div class="nav-pill"></div>
+    </div>
+  </div>
+
+  <script>
+    function switchMood(mood) {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      const contextArea = document.getElementById('context-area');
+      const greeting = document.querySelector('.greeting h2');
+      const sectionLabel = document.querySelector('.section-label');
+      
+      if (mood === 'morning') {
+        greeting.innerHTML = 'Good morning, <span style="color: var(--warm)">User</span>';
+        sectionLabel.textContent = 'Morning Essentials';
+        contextArea.innerHTML = `
+          <div class="context-card" style="background: linear-gradient(135deg, rgba(255,179,71,0.08), rgba(255,179,71,0.02));">
+            <div class="card-icon" style="background: var(--warm-soft); color: var(--warm);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </div>
+            <div class="card-body">
+              <div class="label">Weather</div>
+              <div class="value">24°C Partly Cloudy</div>
+              <div class="sub">High 28° · Low 18°</div>
+            </div>
+          </div>
+          <div class="context-card">
+            <div class="card-icon" style="background: rgba(99, 145, 255, 0.12); color: #6391ff;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <div class="card-body">
+              <div class="label">Next Event</div>
+              <div class="value">Team standup · 10:00 AM</div>
+              <div class="sub">Google Meet · 15 min</div>
+            </div>
+            <div class="card-action"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+          </div>`;
+      } else if (mood === 'work') {
+        greeting.innerHTML = 'Good afternoon, <span style="color: #6391ff">User</span>';
+        sectionLabel.textContent = 'Productivity';
+        contextArea.innerHTML = `
+          <div class="context-card">
+            <div class="card-icon" style="background: rgba(99, 145, 255, 0.12); color: #6391ff;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <div class="card-body">
+              <div class="label">Calendar</div>
+              <div class="value">3 meetings today</div>
+              <div class="sub">Next: Design review · 2:00 PM</div>
+            </div>
+            <div class="card-action"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+          </div>
+          <div class="context-card">
+            <div class="card-icon" style="background: rgba(234, 67, 53, 0.12); color: #ea4335;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+            </div>
+            <div class="card-body">
+              <div class="label">Email</div>
+              <div class="value">12 unread emails</div>
+              <div class="sub">3 require reply</div>
+            </div>
+            <div class="card-action"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+          </div>`;
+      } else if (mood === 'evening') {
+        greeting.innerHTML = 'Good evening, <span style="color: #a882ff">User</span>';
+        sectionLabel.textContent = 'Wind Down';
+        contextArea.innerHTML = `
+          <div class="context-card" style="background: linear-gradient(135deg, rgba(168,130,255,0.08), rgba(168,130,255,0.02));">
+            <div class="card-icon" style="background: rgba(168,130,255,0.12); color: #a882ff;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <div class="card-body">
+              <div class="label">Now Playing</div>
+              <div class="value">Chill Vibes Playlist</div>
+              <div class="sub">Spotify · 42 songs</div>
+            </div>
+            <div class="card-action"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+          </div>
+          <div class="context-card">
+            <div class="card-icon" style="background: rgba(236, 72, 153, 0.12); color: #ec4899;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="card-body">
+              <div class="label">Messages</div>
+              <div class="value">5 unread conversations</div>
+              <div class="sub">2 from close contacts</div>
+            </div>
+            <div class="card-action"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+          </div>`;
+      }
+    }
+
+    // Live clock
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes().toString().padStart(2, '0');
+      document.getElementById('clock').textContent = `${h}:${m}`;
+    }
+    setInterval(updateClock, 10000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migration — Veyra Launcher</title>
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #141418;
+    --surface-2: #1c1c22;
+    --surface-3: #242428;
+    --fg: #f0f0f2;
+    --muted: #7a7a82;
+    --border: #2a2a30;
+    --accent: #3dd6c8;
+    --accent-soft: rgba(61, 214, 200, 0.12);
+    --warm: #ffb347;
+    --warm-soft: rgba(255, 179, 71, 0.12);
+    --blue: #6391ff;
+    --blue-soft: rgba(99, 145, 255, 0.12);
+    --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+    --font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    font-family: var(--font-body);
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    border-radius: 44px;
+    border: 2px solid var(--border);
+    overflow: hidden;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 28px 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg);
+    flex-shrink: 0;
+  }
+
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 28px;
+    background: var(--bg);
+    border-radius: 0 0 18px 18px;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 16px 24px;
+    gap: 16px;
+  }
+
+  .content::-webkit-scrollbar { display: none; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+
+  .back-arrow {
+    width: 24px;
+    height: 24px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .back-arrow:hover { color: var(--fg); }
+
+  .header h1 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+  }
+
+  .step-text {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    transition: all 0.2s ease;
+  }
+
+  .step-dot.active {
+    background: var(--accent);
+  }
+
+  .step-dot.done {
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--fg);
+    letter-spacing: -0.02em;
+  }
+
+  .section-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .launcher-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .launcher-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .launcher-card:hover {
+    border-color: var(--muted);
+    background: var(--surface-2);
+  }
+
+  .launcher-card.selected {
+    border-color: var(--accent);
+    transform: scale(1.02);
+  }
+
+  .launcher-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    transition: border-color 0.2s ease;
+  }
+
+  .launcher-card.selected .launcher-icon {
+    border-color: var(--accent);
+  }
+
+  .launcher-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+    letter-spacing: -0.01em;
+  }
+
+  .launcher-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .file-import {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .file-import:hover {
+    border-color: var(--muted);
+    background: var(--surface-2);
+  }
+
+  .file-import:active {
+    transform: scale(0.99);
+  }
+
+  .file-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .file-text h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: 2px;
+  }
+
+  .file-text p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .skip-btn {
+    width: 100%;
+    padding: 14px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .skip-btn:hover {
+    color: var(--fg);
+  }
+
+  .nav-bar {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 12px;
+    flex-shrink: 0;
+  }
+
+  .nav-pill {
+    width: 134px;
+    height: 5px;
+    background: var(--muted);
+    border-radius: 3px;
+    opacity: 0.4;
+  }
+
+  .toast {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fg);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    z-index: 10;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .file-toast {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fg);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    z-index: 10;
+  }
+
+  .file-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Icon accent colors */
+  .icon-nova { border-color: #a882ff; }
+  .launcher-card.selected .icon-nova { border-color: var(--accent); }
+
+  .icon-lawnchair { border-color: #4ade80; }
+  .launcher-card.selected .icon-lawnchair { border-color: var(--accent); }
+
+  .icon-niagara { border-color: #94a3b8; }
+  .launcher-card.selected .icon-niagara { border-color: var(--accent); }
+
+  .icon-samsung { border-color: #60a5fa; }
+  .launcher-card.selected .icon-samsung { border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-right">
+      <svg width="16" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="6" width="4" height="12" rx="1"/><rect x="7" y="4" width="4" height="14" rx="1"/><rect x="13" y="2" width="4" height="16" rx="1"/><rect x="19" y="0" width="4" height="18" rx="1"/></svg>
+      <svg width="22" height="12" viewBox="0 0 28 14" fill="currentColor"><rect x="0.5" y="0.5" width="24" height="13" rx="3" stroke="currentColor" fill="none" opacity="0.35"/><rect x="25.5" y="4" width="2" height="6" rx="1"/><rect x="2" y="2" width="16" height="10" rx="2"/></svg>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="header">
+      <svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      <h1>Import Settings</h1>
+    </div>
+
+    <div class="step-indicator">
+      <span class="step-text">Step 1 of 3 — Select Source</span>
+      <div class="step-dots">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Import from another launcher</div>
+      <p class="section-desc">Veyra can import your home screen layout, app organization, and widget setup from popular launchers.</p>
+    </div>
+
+    <div class="launcher-grid">
+      <div class="launcher-card" data-launcher="nova" onclick="selectLauncher(this)">
+        <div class="launcher-icon icon-nova">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a882ff" stroke-width="1.8">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="launcher-name">Nova Launcher</div>
+        <div class="launcher-desc">Layout, icons, gestures</div>
+      </div>
+
+      <div class="launcher-card" data-launcher="lawnchair" onclick="selectLauncher(this)">
+        <div class="launcher-icon icon-lawnchair">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8">
+            <path d="M12 3v18"/>
+            <path d="M8 7l4-4 4 4"/>
+            <circle cx="12" cy="15" r="3"/>
+          </svg>
+        </div>
+        <div class="launcher-name">Lawnchair</div>
+        <div class="launcher-desc">Layout, At a Glance, theme</div>
+      </div>
+
+      <div class="launcher-card" data-launcher="niagara" onclick="selectLauncher(this)">
+        <div class="launcher-icon icon-niagara">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8">
+            <line x1="5" y1="6" x2="19" y2="6"/>
+            <line x1="5" y1="10" x2="19" y2="10"/>
+            <line x1="5" y1="14" x2="19" y2="14"/>
+            <line x1="5" y1="18" x2="19" y2="18"/>
+          </svg>
+        </div>
+        <div class="launcher-name">Niagara</div>
+        <div class="launcher-desc">App list, favorites, wall</div>
+      </div>
+
+      <div class="launcher-card" data-launcher="samsung" onclick="selectLauncher(this)">
+        <div class="launcher-icon icon-samsung">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </div>
+        <div class="launcher-name">Samsung One UI</div>
+        <div class="launcher-desc">Home layout, Good Lock, panels</div>
+      </div>
+    </div>
+
+    <div class="file-import" onclick="showFileHint()">
+      <div class="file-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <div class="file-text">
+        <h4>Import from file</h4>
+        <p>Use a backup file from another launcher</p>
+      </div>
+    </div>
+
+    <button class="skip-btn" onclick="showSkipToast()">Skip — Start Fresh</button>
+  </div>
+
+  <div class="toast" id="skipToast">Starting fresh with Veyra defaults</div>
+  <div class="file-toast" id="fileToast">Select a backup file to import</div>
+
+  <div class="nav-bar">
+    <div class="nav-pill"></div>
+  </div>
+</div>
+
+<script>
+let selectedLauncher = null;
+
+function selectLauncher(card) {
+  document.querySelectorAll('.launcher-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedLauncher = card.dataset.launcher;
+}
+
+function showSkipToast() {
+  const toast = document.getElementById('skipToast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function showFileHint() {
+  const toast = document.getElementById('fileToast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+</script>
+
+</body>
+</html>

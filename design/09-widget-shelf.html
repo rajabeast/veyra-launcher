@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veyra — Widget Shelf</title>
+<style>
+:root {
+  --bg: #0a0a0c;
+  --surface: #141418;
+  --surface-2: #1c1c22;
+  --surface-3: #242428;
+  --fg: #f0f0f2;
+  --muted: #7a7a82;
+  --border: #2a2a30;
+  --accent: #3dd6c8;
+  --accent-soft: rgba(61, 214, 200, 0.12);
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--fg);
+}
+
+.phone {
+  width: 390px;
+  height: 844px;
+  border-radius: 44px;
+  border: 2px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  position: relative;
+}
+
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 28px 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.status-bar .time {
+  color: var(--fg);
+}
+
+.status-icons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.status-icons svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--fg);
+}
+
+.notch {
+  width: 120px;
+  height: 28px;
+  background: var(--bg);
+  border-radius: 0 0 18px 18px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 16px 24px;
+}
+
+.content::-webkit-scrollbar {
+  display: none;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.edit-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.edit-btn:hover {
+  background: var(--surface-3);
+}
+
+.widget-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  margin-bottom: 16px;
+}
+
+.widget-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  transition: transform 0.15s;
+}
+
+.widget-card:active {
+  transform: scale(0.98);
+}
+
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.widget-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+
+.widget-app {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.weather-widget {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.weather-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weather-temp {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.weather-condition {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.weather-details {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.weather-detail {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.weather-detail span {
+  color: var(--fg);
+}
+
+.weather-icon {
+  width: 80px;
+  height: 80px;
+  position: relative;
+}
+
+.sun {
+  width: 50px;
+  height: 50px;
+  background: #FFD54F;
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-shadow: 0 0 30px rgba(255, 213, 79, 0.4);
+}
+
+.cloud {
+  width: 50px;
+  height: 28px;
+  background: var(--surface-3);
+  border-radius: 14px;
+  position: absolute;
+  bottom: 10px;
+  right: 0;
+}
+
+.cloud::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: var(--surface-3);
+  border-radius: 50%;
+  position: absolute;
+  top: -10px;
+  left: 10px;
+}
+
+.cloud::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: var(--surface-3);
+  border-radius: 50%;
+  position: absolute;
+  top: -6px;
+  left: 26px;
+}
+
+.calendar-events {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+}
+
+.event-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  min-width: 50px;
+}
+
+.event-info {
+  flex: 1;
+}
+
+.event-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.event-location {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.music-widget {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.album-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.album-art svg {
+  width: 28px;
+  height: 28px;
+  fill: white;
+  opacity: 0.9;
+}
+
+.music-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.music-now {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.music-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-artist {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-progress {
+  height: 3px;
+  background: var(--surface-3);
+  border-radius: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.music-progress-fill {
+  width: 35%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.music-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.music-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.music-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--muted);
+  transition: fill 0.2s;
+}
+
+.music-btn:hover svg {
+  fill: var(--fg);
+}
+
+.music-btn.play svg {
+  width: 28px;
+  height: 28px;
+  fill: var(--fg);
+}
+
+.quick-settings {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.qs-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.qs-btn.active {
+  background: var(--accent-soft);
+}
+
+.qs-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--muted);
+  transition: fill 0.2s;
+}
+
+.qs-btn.active svg {
+  fill: var(--accent);
+}
+
+.qs-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.qs-btn.active .qs-label {
+  color: var(--accent);
+}
+
+.add-widget-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 2px dashed var(--border);
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+
+.add-widget-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.add-widget-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0 12px;
+  flex-shrink: 0;
+}
+
+.nav-pill {
+  width: 134px;
+  height: 5px;
+  background: var(--muted);
+  border-radius: 3px;
+  opacity: 0.4;
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16"><path d="M1 10h2v4H1zm4-3h2v7H5zm4-3h2v10H9zm4-4h2v14h-2z"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 2C4.5 2 1.5 4 0 7c1.5 3 4.5 5 8 5s6.5-2 8-5c-1.5-3-4.5-5-8-5zm0 1.5c.8 0 1.5.2 2.2.6A4.5 4.5 0 0 0 6.2 6.1c-.4.5-.7 1.2-.7 1.9s.3 1.4.7 1.9a4.5 4.5 0 0 0 4-2c-.7.4-1.4.6-2.2.6a4.5 4.5 0 1 1 0-9z"/></svg>
+      <svg viewBox="0 0 24 16"><rect x="0" y="2" width="20" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="2" y="4" width="14" height="8" rx="1" fill="currentColor"/><path d="M21 6v4a2 2 0 0 0 0-4z" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="header">
+      <h1>Widget Shelf</h1>
+      <button class="edit-btn">Edit</button>
+    </div>
+
+    <div class="widget-stack">
+      <div class="widget-card">
+        <div class="widget-header">
+          <span class="widget-title">Weather</span>
+          <span class="widget-app">Weather</span>
+        </div>
+        <div class="weather-widget">
+          <div class="weather-info">
+            <div class="weather-temp">24°</div>
+            <div class="weather-condition">Partly Cloudy</div>
+            <div class="weather-details">
+              <div class="weather-detail">H: <span>27°</span></div>
+              <div class="weather-detail">L: <span>18°</span></div>
+              <div class="weather-detail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg> <span>45%</span></div>
+            </div>
+          </div>
+          <div class="weather-icon">
+            <div class="sun"></div>
+            <div class="cloud"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget-card">
+        <div class="widget-header">
+          <span class="widget-title">Calendar</span>
+          <span class="widget-app">Calendar</span>
+        </div>
+        <div class="calendar-events">
+          <div class="event-item">
+            <span class="event-time">10:00</span>
+            <div class="event-info">
+              <div class="event-title">Team Standup</div>
+              <div class="event-location">Google Meet</div>
+            </div>
+          </div>
+          <div class="event-item">
+            <span class="event-time">14:30</span>
+            <div class="event-info">
+              <div class="event-title">Design Review</div>
+              <div class="event-location">Conference Room B</div>
+            </div>
+          </div>
+          <div class="event-item">
+            <span class="event-time">18:00</span>
+            <div class="event-info">
+              <div class="event-title">Dinner with Alex</div>
+              <div class="event-location">Sakura Restaurant</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget-card">
+        <div class="widget-header">
+          <span class="widget-title">Music</span>
+          <span class="widget-app">Spotify</span>
+        </div>
+        <div class="music-widget">
+          <div class="album-art">
+            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55C7.79 13 6 14.79 6 17s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+          </div>
+          <div class="music-info">
+            <div class="music-now">Now Playing</div>
+            <div class="music-title">Blinding Lights</div>
+            <div class="music-artist">The Weeknd</div>
+            <div class="music-progress">
+              <div class="music-progress-fill"></div>
+            </div>
+            <div class="music-controls">
+              <button class="music-btn">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button class="music-btn play">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="music-btn">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="widget-card">
+        <div class="widget-header">
+          <span class="widget-title">Quick Settings</span>
+          <span class="widget-app">System</span>
+        </div>
+        <div class="quick-settings">
+          <button class="qs-btn active" onclick="this.classList.toggle('active')">
+            <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.237 4.237 0 00-6 0zm-4-4l2 2a7.074 7.074 0 0110 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+            <span class="qs-label">Wi-Fi</span>
+          </button>
+          <button class="qs-btn active" onclick="this.classList.toggle('active')">
+            <svg viewBox="0 0 24 24"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/></svg>
+            <span class="qs-label">Bluetooth</span>
+          </button>
+          <button class="qs-btn" onclick="this.classList.toggle('active')">
+            <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+            <span class="qs-label">Flashlight</span>
+          </button>
+          <button class="qs-btn" onclick="this.classList.toggle('active')">
+            <svg viewBox="0 0 24 24"><path d="M12.5 7.5c0-.69-.56-1.25-1.25-1.25S10 6.81 10 7.5v1c0 .69.56 1.25 1.25 1.25s1.25-.56 1.25-1.25v-1zM15 11c-1.66 0-3-1.34-3-3h-2c0 2.76 2.24 5 5 5V11zm-3 9c0 1.1.9 2 2 2s2-.9 2-2H12z"/><circle cx="12" cy="4" r="2.5"/></svg>
+            <span class="qs-label">Do Not Disturb</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button class="add-widget-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Add Widget
+    </button>
+  </div>
+
+  <div class="nav-bar">
+    <div class="nav-pill"></div>
+  </div>
+</div>
+</body>
+</html>

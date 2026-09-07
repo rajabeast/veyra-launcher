@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Veyra — iOS Variant</title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #141418;
+      --surface-2: #1c1c22;
+      --surface-3: #242428;
+      --fg: #f0f0f2;
+      --muted: #7a7a82;
+      --border: #2a2a30;
+      --accent: #3dd6c8;
+      --accent-soft: rgba(61, 214, 200, 0.12);
+      --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+      --radius: 12px;
+      --radius-lg: 20px;
+      --app-messages: var(--accent);
+      --app-search: var(--surface-2);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .messages-icon { background: var(--accent); }
+    .search-icon { background: var(--surface-2); }
+    body {
+      background: #000;
+      color: var(--fg);
+      font-family: var(--font-body);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .phone {
+      width: 393px;
+      height: 852px;
+      background: var(--bg);
+      border-radius: 50px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .dynamic-island {
+      width: 126px;
+      height: 36px;
+      background: #000;
+      border-radius: 20px;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 30px 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--fg);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .status-icons { display: flex; gap: 5px; align-items: center; }
+    .status-icons svg { width: 16px; height: 16px; }
+    .content {
+      flex: 1;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 8px 24px 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      transition: opacity 0.3s, transform 0.3s;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    /* Home screen */
+    .home-time {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .home-time .time {
+      font-family: var(--font-display);
+      font-size: 68px;
+      font-weight: 200;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .home-time .date {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .home-greeting {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .home-greeting h2 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 500;
+    }
+    .home-greeting h2 span { color: var(--accent); }
+    .ios-widget-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .ios-widget {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+    .ios-widget .widget-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .ios-widget .widget-value {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .ios-widget .widget-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .ios-app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px 12px;
+      margin-bottom: 24px;
+    }
+    .ios-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .ios-app .icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+    }
+    .ios-app .label {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+    /* iOS dock */
+    .ios-dock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-around;
+      margin-top: auto;
+      margin-bottom: 8px;
+      backdrop-filter: blur(20px);
+    }
+    .ios-dock .dock-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+    }
+    /* Search screen */
+    .search-header {
+      margin-bottom: 20px;
+    }
+    .search-header h2 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .search-input-wrap svg { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; }
+    .search-input-wrap input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--fg);
+      font-size: 16px;
+      font-family: var(--font-body);
+    }
+    .search-input-wrap input::placeholder { color: var(--muted); }
+    .search-section {
+      margin-bottom: 24px;
+    }
+    .search-section .section-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .search-result {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .search-result:last-child { border-bottom: none; }
+    .search-result .result-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .search-result .result-text { flex: 1; }
+    .search-result .result-text .name { font-size: 15px; font-weight: 500; }
+    .search-result .result-text .type { font-size: 12px; color: var(--muted); }
+    .search-result .result-arrow { color: var(--muted); }
+    /* App Library screen */
+    .library-header {
+      margin-bottom: 20px;
+    }
+    .library-header h2 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .library-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    .library-search svg { width: 16px; height: 16px; color: var(--muted); }
+    .library-search span { color: var(--muted); font-size: 15px; }
+    .library-category {
+      margin-bottom: 20px;
+    }
+    .library-category .cat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .library-category .cat-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .library-category .cat-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .library-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .library-app .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+    }
+    .library-app .label {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+    /* Tab bar */
+    .tab-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 16px 28px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: color 0.2s;
+      padding: 4px 12px;
+    }
+    .tab-item.active { color: var(--accent); }
+    .tab-item svg { width: 22px; height: 22px; }
+    .tab-item span {
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .home-indicator {
+      width: 134px;
+      height: 5px;
+      background: var(--muted);
+      border-radius: 3px;
+      margin: 0 auto;
+      opacity: 0.3;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone" data-od-id="ios-phone">
+    <div class="dynamic-island"></div>
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><rect x="3" y="8" width="14" height="8" rx="1" fill="currentColor" opacity="0.7"/></svg>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- HOME SCREEN -->
+      <div class="screen active" id="screen-home">
+        <div class="home-time">
+          <div class="time">9:41</div>
+          <div class="date">Tuesday, September 2</div>
+        </div>
+        <div class="home-greeting">
+          <h2>Good morning, <span>User</span></h2>
+        </div>
+
+        <div class="ios-widget-row">
+          <div class="ios-widget">
+            <div class="widget-label">Weather</div>
+            <div class="widget-value">24°C</div>
+            <div class="widget-sub">Partly Cloudy</div>
+          </div>
+          <div class="ios-widget">
+            <div class="widget-label">Calendar</div>
+            <div class="widget-value">Next: 10:00</div>
+            <div class="widget-sub">Team standup</div>
+          </div>
+        </div>
+
+        <div class="ios-app-grid">
+          <div class="ios-app">
+            <div class="icon" style="background: linear-gradient(135deg, #4285f4, #34a853);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+            <span class="label">Calendar</span>
+          </div>
+          <div class="ios-app">
+            <div class="icon" style="background: linear-gradient(135deg, #ea4335, #fbbc05);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg></div>
+            <span class="label">Gmail</span>
+          </div>
+          <div class="ios-app">
+            <div class="icon" style="background: linear-gradient(135deg, #34a853, #0f9d58);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <span class="label">Maps</span>
+          </div>
+          <div class="ios-app">
+            <div class="icon messages-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <span class="label">Messages</span>
+          </div>
+          <div class="ios-app">
+            <div class="icon" style="background: linear-gradient(135deg, #f97316, #ef4444);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+            <span class="label">Reminders</span>
+          </div>
+          <div class="ios-app">
+            <div class="icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <span class="label">Clock</span>
+          </div>
+          <div class="ios-app">
+            <div class="icon" style="background: linear-gradient(135deg, #ec4899, #d946ef);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+            <span class="label">Spotify</span>
+          </div>
+          <div class="ios-app">
+            <div class="icon search-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+            <span class="label">Search</span>
+          </div>
+        </div>
+
+        <div class="ios-dock">
+          <div class="dock-icon" style="background: linear-gradient(135deg, #34d399, #10b981);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div class="dock-icon" style="background: linear-gradient(135deg, #3dd6c8, #2bb5a8);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+          <div class="dock-icon messages-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div class="dock-icon" style="background: linear-gradient(135deg, #f97316, #ef4444);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        </div>
+      </div>
+
+      <!-- SEARCH SCREEN -->
+      <div class="screen" id="screen-search">
+        <div class="search-header">
+          <h2>Search</h2>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" placeholder="Apps, contacts, settings..." id="iosSearchInput" oninput="filterSearch(this.value)" />
+          </div>
+        </div>
+
+        <div class="search-section" id="searchRecent">
+          <div class="section-title">Recent</div>
+          <div class="search-result"><div class="result-icon" style="background: var(--surface-2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="result-text"><div class="name">youtube</div><div class="type">App</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+          <div class="search-result"><div class="result-icon" style="background: var(--surface-2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="result-text"><div class="name">bluetooth settings</div><div class="type">Settings</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+        </div>
+
+        <div class="search-section" id="searchApps">
+          <div class="section-title">Apps</div>
+          <div class="search-result"><div class="result-icon" style="background: linear-gradient(135deg, #4285f4, #34a853);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></div><div class="result-text"><div class="name">Calculator</div><div class="type">App</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+          <div class="search-result"><div class="result-icon" style="background: linear-gradient(135deg, #ea4335, #fbbc05);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><div class="result-text"><div class="name">Calendar</div><div class="type">App</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+          <div class="search-result"><div class="result-icon messages-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div><div class="result-text"><div class="name">Camera</div><div class="type">App</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+          <div class="search-result"><div class="result-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></div><div class="result-text"><div class="name">Chrome</div><div class="type">App</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+        </div>
+
+        <div class="search-section" id="searchActions">
+          <div class="section-title">Actions</div>
+          <div class="search-result"><div class="result-icon" style="background: var(--surface-2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="result-text"><div class="name">Lock screen</div><div class="type">Launcher action</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+          <div class="search-result"><div class="result-icon" style="background: var(--surface-2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="result-text"><div class="name">Settings</div><div class="type">Launcher action</div></div><div class="result-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div></div>
+        </div>
+      </div>
+
+      <!-- APP LIBRARY SCREEN -->
+      <div class="screen" id="screen-library">
+        <div class="library-header">
+          <h2>App Library</h2>
+          <div class="library-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <span>App Library</span>
+          </div>
+        </div>
+
+        <div class="library-category">
+          <div class="cat-header"><span class="cat-name">Communication</span><span class="cat-count">4</span></div>
+          <div class="library-grid">
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #25d366, #128c7e);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div><span class="label">WhatsApp</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #0088cc, #0066aa);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><span class="label">Telegram</span></div>
+            <div class="library-app"><div class="icon messages-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><span class="label">Messages</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #34d399, #10b981);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg></div><span class="label">Phone</span></div>
+          </div>
+        </div>
+
+        <div class="library-category">
+          <div class="cat-header"><span class="cat-name">Entertainment</span><span class="cat-count">4</span></div>
+          <div class="library-grid">
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #ff0000, #cc0000);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><span class="label">YouTube</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #e50914, #b20710);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><span class="label">Netflix</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #1db954, #1ed760);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><span class="label">Spotify</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #f97316, #ea580c);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 7h5M17 17h5"/></svg></div><span class="label">Reddit</span></div>
+          </div>
+        </div>
+
+        <div class="library-category">
+          <div class="cat-header"><span class="cat-name">Productivity</span><span class="cat-count">4</span></div>
+          <div class="library-grid">
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #ea4335, #fbbc05);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg></div><span class="label">Gmail</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #4285f4, #34a853);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><span class="label">Calendar</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #fbbc05, #f9ab00);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><span class="label">Drive</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div><span class="label">Docs</span></div>
+          </div>
+        </div>
+
+        <div class="library-category">
+          <div class="cat-header"><span class="cat-name">Social</span><span class="cat-count">3</span></div>
+          <div class="library-grid">
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #e1306c, #fd1d1d);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5"/></svg></div><span class="label">Instagram</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #1da1f2, #0d8ecf);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></div><span class="label">Twitter</span></div>
+            <div class="library-app"><div class="icon" style="background: linear-gradient(135deg, #ff4500, #ff6b35);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></div><span class="label">TikTok</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar" data-od-id="ios-tab-bar">
+      <div class="tab-item active" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item" onclick="switchTab('search')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <span>Search</span>
+      </div>
+      <div class="tab-item" onclick="switchTab('library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Library</span>
+      </div>
+    </div>
+    <div style="padding: 0 0 8px; flex-shrink: 0;"><div class="home-indicator"></div></div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      document.getElementById('screen-' + tab).classList.add('active');
+      event.currentTarget.classList.add('active');
+    }
+
+    function filterSearch(query) {
+      const q = query.toLowerCase();
+      document.querySelectorAll('.search-result').forEach(r => {
+        const name = r.querySelector('.name')?.textContent.toLowerCase() || '';
+        r.style.display = name.includes(q) || q === '' ? 'flex' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
