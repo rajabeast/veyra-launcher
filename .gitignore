@@ -1,11 +1,31 @@
-*.iml
+# ---- Gradle ----
 .gradle/
-local.properties
-.idea/
-.DS_Store
 build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ---- Android Studio / IntelliJ ----
+.idea/
+*.iml
+*.ipr
+*.iws
 captures/
 .externalNativeBuild/
 .cxx/
+local.properties
+
+# ---- Kotlin compiler ----
+.kotlin/
+
+# ---- Keystores: never commit real signing keys ----
+*.jks
 *.keystore
 !debug.keystore
+
+# ---- macOS ----
+.DS_Store
+._*
+
+# ---- Logs / crash dumps ----
+*.log
+hs_err_pid*
+replay_pid*
